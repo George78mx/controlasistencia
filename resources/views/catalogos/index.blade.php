@@ -21,7 +21,7 @@
                 <table class="table table-hover">
                     <thead><tr>
                         @if($c === 'festivos')<th>Fecha</th><th>Descripción</th>
-                        @elseif($c === 'tipos-incidencia')<th>Clave</th><th>Nombre</th><th>Con goce</th><th>Estado</th>
+                        @elseif($c === 'tipos-incidencia')<th>Clave</th><th>Categoría</th><th>Nombre</th><th>Con goce</th><th>Estado</th>
                         @else<th>Nombre</th><th>Descripción</th><th>Estado</th>@endif
                         <th></th></tr></thead>
                     <tbody>
@@ -31,6 +31,7 @@
                                 <td class="text-nowrap fw-semibold">{{ $r->fecha->translatedFormat('D d/m/Y') }}</td><td>{{ $r->descripcion }}</td>
                             @elseif($c === 'tipos-incidencia')
                                 <td class="mono">{{ $r->clave }}</td>
+                                <td class="small">{{ $r->categoria }}</td>
                                 <td><span class="badge-soft" style="background:{{ $r->color }}1f;color:{{ $r->color }}">{{ $r->nombre }}</span></td>
                                 <td>{{ $r->con_goce ? 'Sí' : 'No' }}</td>
                                 <td><span class="badge-soft soft-{{ $r->activo ? 'success' : 'secondary' }}">{{ $r->activo ? 'Activo' : 'Inactivo' }}</span></td>

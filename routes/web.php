@@ -12,6 +12,7 @@ use App\Http\Controllers\HikvisionPushController;
 use App\Http\Controllers\HorarioController;
 use App\Http\Controllers\ImportacionEmpleadosController;
 use App\Http\Controllers\IncidenciaController;
+use App\Http\Controllers\IncidenciaExternaController;
 use App\Http\Controllers\PerfilController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\RoleController;
@@ -83,6 +84,7 @@ Route::middleware('auth')->group(function () {
         Route::get('incidencias/{incidencia}/editar', [IncidenciaController::class, 'edit'])->name('incidencias.edit');
         Route::put('incidencias/{incidencia}', [IncidenciaController::class, 'update'])->name('incidencias.update');
         Route::delete('incidencias/{incidencia}', [IncidenciaController::class, 'destroy'])->name('incidencias.destroy');
+        Route::post('empleados/{empleado}/incidencias-api', [IncidenciaExternaController::class, 'consultarEmpleado'])->name('empleados.incidencias-api')->middleware('throttle:30,1');
     });
     Route::middleware('permission:incidencias.ver')->group(function () {
         Route::get('incidencias', [IncidenciaController::class, 'index'])->name('incidencias.index');

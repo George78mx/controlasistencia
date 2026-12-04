@@ -27,9 +27,9 @@
                     <td><span class="badge-soft" style="background:{{ $i->tipo->color }}1f;color:{{ $i->tipo->color }}">{{ $i->tipo->nombre }}</span></td>
                     <td class="text-nowrap">{{ $i->fecha_inicio->format('d/m/Y') }} – {{ $i->fecha_fin->format('d/m/Y') }}</td>
                     <td>{{ $i->dias }}</td>
-                    <td>{{ $i->folio }}</td>
+                    <td>{{ $i->folio }}@if($i->origen === 'api')<span class="badge-soft soft-info ms-1" title="Importada de la API externa">API</span>@endif</td>
                     <td class="small" style="max-width:260px">{{ Str::limit($i->motivo, 90) }}</td>
-                    <td class="small text-muted-2">{{ $i->usuario?->name }}</td>
+                    <td class="small text-muted-2">{{ $i->origen === 'api' ? 'API '.($i->sincronizada_at?->format('d/m H:i') ?? '') : $i->usuario?->name }}</td>
                     <td class="text-end text-nowrap">
                         @if($i->documento)<a href="{{ route('incidencias.documento', $i) }}" class="btn btn-sm btn-light" title="Documento"><i class="bi bi-paperclip"></i></a>@endif
                         @can('incidencias.gestionar')

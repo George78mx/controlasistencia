@@ -35,7 +35,6 @@ class SalidaUltimaChecadaTest extends TestCase
         foreach ($checadas as $c) {
             Checada::create(['device_id' => $this->equipo->id, 'numero_empleado' => '1', 'empleado_id' => $this->empleado->id, 'fecha_hora' => $c, 'tipo' => 'checkOut']);
         }
-        Asistencia::query()->delete(); // SQLite guarda DATE con hora y updateOrCreate no lo encuentra; en MySQL sí
         return app(CalculadoraAsistencia::class)->calcularDia(Empleado::find($this->empleado->id), Carbon::parse($fecha));
     }
 

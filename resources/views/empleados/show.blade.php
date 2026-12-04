@@ -65,7 +65,7 @@
             <div class="card-header">Asistencia del periodo</div>
             <div class="table-responsive" style="max-height:520px">
                 <table class="table table-hover">
-                    <thead><tr><th>Fecha</th><th>Programado</th><th>Entrada</th><th>Salida</th><th>Retardo</th><th>Horas</th><th>Estatus</th></tr></thead>
+                    <thead><tr><th>Fecha</th><th>Programado</th><th>Entrada</th><th>Salida</th><th>Retardo</th><th>Horas</th><th>Estatus</th><th></th></tr></thead>
                     <tbody>
                     @forelse($asistencias as $a)
                         <tr>
@@ -76,9 +76,19 @@
                             <td>{{ $a->minutos_retardo ? $a->minutos_retardo.' min' : '' }}</td>
                             <td>{{ $a->minutos_trabajados ? \App\Models\Asistencia::minutosAHoras($a->minutos_trabajados) : '' }}</td>
                             <td>@include('partials.estatus', ['a' => $a]) @if($a->observaciones && $a->estatus !== 'justificada')<div class="small text-muted-2">{{ $a->observaciones }}</div>@endif</td>
+                            <td class="text-end">
+                                @if($a->estatus !== 'asistencia' && !$a->fecha->isFuture())
+                                    @can('incidencias.gestionar')
+                                    <form method="POST" action="{{ route('empleados.incidencias-api', $empleado) }}" data-loading="">@csrf
+                                        <input type="hidden" name="fecha" value="{{ $a->fecha->toDateString() }}">
+                                        <button type="submit" class="btn btn-sm btn-light" title="Consultar incidencias en la API para este día"><i class="bi bi-cloud-arrow-down"></i></button>
+                                    </form>
+                                    @endcan
+                                @endif
+                            </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7"><div class="empty"><i class="bi bi-calendar"></i>Sin registros en el periodo.</div></td></tr>
+                        <tr><td colspan="8"><div class="empty"><i class="bi bi-calendar"></i>Sin registros en el periodo.</div></td></tr>
                     @endforelse
                     </tbody>
                 </table>

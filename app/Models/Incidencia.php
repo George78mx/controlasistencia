@@ -6,8 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Incidencia extends Model
 {
-    protected $fillable = ['empleado_id', 'tipo_incidencia_id', 'fecha_inicio', 'fecha_fin', 'folio', 'motivo', 'documento', 'user_id'];
-    protected $casts = ['fecha_inicio' => 'date', 'fecha_fin' => 'date'];
+    protected $fillable = ['empleado_id', 'tipo_incidencia_id', 'fecha_inicio', 'fecha_fin', 'folio', 'motivo', 'documento', 'user_id',
+        'origen', 'externo_id', 'externo_estado', 'sincronizada_at'];
+    protected $casts = ['fecha_inicio' => 'date', 'fecha_fin' => 'date', 'sincronizada_at' => 'datetime'];
 
     public function empleado() { return $this->belongsTo(Empleado::class)->withTrashed(); }
 

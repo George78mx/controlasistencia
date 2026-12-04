@@ -80,6 +80,7 @@ class CatalogoController extends Controller
             ]),
             'tipos-incidencia' => $request->validate([
                 'clave' => ['required', 'string', 'max:10', Rule::unique('tipos_incidencia')->ignore($id)],
+                'categoria' => ['nullable', 'string', 'max:100'],
                 'nombre' => ['required', 'string', 'max:100'],
                 'color' => ['required', 'regex:/^#[0-9a-fA-F]{6}$/'],
             ]) + ['con_goce' => $request->boolean('con_goce'), 'activo' => $request->boolean('activo')],

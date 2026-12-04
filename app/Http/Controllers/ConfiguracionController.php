@@ -10,7 +10,15 @@ class ConfiguracionController extends Controller
     public function edit()
     {
         $valores = collect(Setting::DEFAULTS)->mapWithKeys(fn ($v, $k) => [$k => Setting::get($k)]);
-        return view('configuracion', compact('valores'));
+        $api = [
+            'configurada' => app(\App\Services\IncidenciasExternas::class)->configurada(),
+            'activa' => config('services.incidencias_api.activa'),
+            'url' => config('services.incidencias_api.url'),
+            'hora' => config('services.incidencias_api.hora'),
+            'dias' => config('services.incidencias_api.dias_revision'),
+            'ultima' => json_decode((string) \App\Models\Setting::get('incidencias_api_ultima'), true),
+        ];
+        return view('configuracion', compact('valores', 'api'));
     }
 
     public function update(Request $request)

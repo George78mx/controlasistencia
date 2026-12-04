@@ -153,3 +153,36 @@ php artisan config:cache && php artisan view:cache
 
 > Importante: `APP_KEY` cifra las contraseñas de los equipos guardadas en la base. Si cambias la
 > llave, vuelve a capturar la contraseña de cada equipo.
+## 6. API externa de incidencias
+
+La plataforma consulta una API externa (token Bearer) para traer las incidencias aprobadas
+(permisos, vacaciones, etc.) de los empleados que tienen **falta o retardo**, las registra en
+*Incidencias* y recalcula su asistencia (el día queda como justificado).
+
+Configuración en `.env` (nunca se sube a GitHub):
+
+```
+INCIDENCIAS_API_ACTIVA=true
+INCIDENCIAS_API_URL=https://mm.dynamissuite.mx/api/v1/incidencias
+INCIDENCIAS_API_TOKEN=el_token
+INCIDENCIAS_API_TIMEOUT=20
+INCIDENCIAS_API_ESTADOS=approved,aprobado,aprobada
+INCIDENCIAS_API_HORA=23:30
+INCIDENCIAS_API_DIAS_REVISION=3
+```
+
+Después de editar `.env`: `php artisan config:cache`.
+
+- La consulta se hace con `?empleado=<No. de empleado>&desde=AAAA-MM-DD&hasta=AAAA-MM-DD&pagina=N`.
+- Solo se registran las incidencias cuyo `estado` está en `INCIDENCIAS_API_ESTADOS`. Si una
+  incidencia ya registrada llega después con otro estado (cancelada o rechazada), se elimina y el
+  día vuelve a falta o retardo.
+- `tipo` y `tipo_nombre` se comparan con **Categoría** y **Nombre** del catálogo *Tipos de
+  incidencia* (sin distinguir mayúsculas ni acentos). Si no existe, se crea el tipo automáticamente
+  (con goce); revísalo en el catálogo.
+- No se duplican: cada incidencia se identifica por su `folio`.
+- Automático: todos los días a la hora `INCIDENCIAS_API_HORA` revisa hoy y los días de
+  `INCIDENCIAS_API_DIAS_REVISION` hacia atrás.
+- Manual: en el registro del empleado, botón de nube en cada día que no sea "Asistencia".
+- Desde la terminal: `php artisan incidencias:sincronizar --desde=2026-12-01 --hasta=2026-12-04 --empleado=EXT-0021`.
+- El estado y la última ejecución se ven en *Configuración → API de incidencias*.

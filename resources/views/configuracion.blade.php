@@ -34,6 +34,18 @@
             </div>
         </div>
     </div>
+    <div class="card mt-3">
+        <div class="card-header"><span><i class="bi bi-cloud-arrow-down me-2"></i>API de incidencias</span>
+            <span class="badge-soft soft-{{ $api['configurada'] && $api['activa'] ? 'success' : ($api['configurada'] ? 'warning' : 'secondary') }}">{{ $api['configurada'] ? ($api['activa'] ? 'Activa' : 'Configurada, ejecución automática apagada') : 'Sin configurar' }}</span></div>
+        <div class="card-body small">
+            <dl class="row mb-2">
+                <dt class="col-sm-3 text-muted-2 fw-normal">URL</dt><dd class="col-sm-9 mono text-break">{{ $api['url'] ?: '—' }}</dd>
+                <dt class="col-sm-3 text-muted-2 fw-normal">Ejecución automática</dt><dd class="col-sm-9">{{ $api['activa'] ? 'Todos los días a las '.$api['hora'].', revisando hoy y '.$api['dias'].' días atrás' : 'Apagada' }}</dd>
+                <dt class="col-sm-3 text-muted-2 fw-normal">Última ejecución</dt><dd class="col-sm-9">@if($api['ultima']){{ \Carbon\Carbon::parse($api['ultima']['fecha'])->format('d/m/Y H:i') }} · {{ $api['ultima']['empleados'] }} empleados · {{ $api['ultima']['creadas'] }} nuevas, {{ $api['ultima']['actualizadas'] }} actualizadas, {{ $api['ultima']['canceladas'] }} canceladas{{ $api['ultima']['errores'] ? ' · '.count($api['ultima']['errores']).' errores' : '' }}@else — @endif</dd>
+            </dl>
+            <div class="text-muted-2">La URL, el token y el horario se configuran en el archivo <code>.env</code> del servidor (<code>INCIDENCIAS_API_*</code>); el token nunca se muestra aquí.</div>
+        </div>
+    </div>
     <div class="alert alert-info small mt-3"><i class="bi bi-terminal me-1"></i>Para que la descarga automática funcione debe estar corriendo el programador de tareas de Laravel (<code>php artisan schedule:work</code> o una tarea programada de Windows cada minuto con <code>php artisan schedule:run</code>). Ver INSTALACION.md.</div>
     <button class="btn btn-primary"><i class="bi bi-check-lg me-1"></i>Guardar configuración</button>
 </form>
