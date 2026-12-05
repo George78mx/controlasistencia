@@ -118,7 +118,7 @@
                         @include('partials.avatar', ['e' => $c->empleado])
                         <div class="flex-grow-1 lh-sm">
                             <div class="fw-semibold small">{{ $c->empleado?->nombre_completo ?? 'No. '.$c->numero_empleado }}</div>
-                            <div class="small text-muted-2">{{ $c->device?->nombre }} · {{ $c->tipo_texto }}</div>
+                            <div class="small text-muted-2">{{ $c->equipo_nombre }} · {{ $c->tipo_texto }}</div>
                         </div>
                         <div class="small text-end"><div class="fw-semibold">{{ $c->fecha_hora->format('H:i') }}</div><div class="text-muted-2">{{ $c->fecha_hora->format('d/m') }}</div></div>
                     </div>

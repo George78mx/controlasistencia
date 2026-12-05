@@ -4,6 +4,7 @@ use App\Http\Controllers\AsistenciaController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CatalogoController;
 use App\Http\Controllers\ChecadaController;
+use App\Http\Controllers\ImportacionMovilController;
 use App\Http\Controllers\ConfiguracionController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DeviceController;
@@ -73,6 +74,10 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::get('checadas', [ChecadaController::class, 'index'])->name('checadas.index')->middleware('permission:checadas.ver');
+    Route::middleware('permission:equipos.sincronizar')->group(function () {
+        Route::get('checadas/importar-movil', [ImportacionMovilController::class, 'form'])->name('checadas.movil');
+        Route::post('checadas/importar-movil', [ImportacionMovilController::class, 'importar'])->name('checadas.movil.procesar');
+    });
 
     Route::get('asistencia', [AsistenciaController::class, 'index'])->name('asistencia.index')->middleware('permission:asistencia.ver');
     Route::post('asistencia/recalcular', [AsistenciaController::class, 'recalcular'])->name('asistencia.recalcular')->middleware('permission:asistencia.recalcular');

@@ -7,7 +7,7 @@
     <td>{{ $c->numero_empleado }}</td>
     <td>{{ $c->empleado?->nombre_completo ?? 'No registrado' }}</td>
     <td>{{ $c->empleado?->departamento?->nombre }}</td>
-    <td>{{ $c->device?->nombre }}</td>
+    <td>{{ $c->equipo_nombre }}</td>
     <td>{{ $c->tipo_texto }}</td>
     <td>{{ $c->metodo_texto }}</td>
 </tr>

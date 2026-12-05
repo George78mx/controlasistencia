@@ -19,6 +19,7 @@ class ChecadaController extends Controller
             ->deSucursal(SucursalActiva::id(), $request->integer('device_id') ?: null)
             ->when($request->q, fn ($q, $v) => $q->where(fn ($q) => $q->where('numero_empleado', $v)
                 ->orWhereHas('empleado', fn ($q) => $q->buscar($v))))
+            ->when($request->origen, fn ($q, $v) => $q->where('origen', $v))
             ->when($request->boolean('sin_empleado'), fn ($q) => $q->whereNull('empleado_id'))
             ->orderByDesc('fecha_hora')
             ->paginate(50)->withQueryString();

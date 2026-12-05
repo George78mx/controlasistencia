@@ -99,7 +99,7 @@
                 <div class="card h-100"><div class="card-header">Últimas checadas</div>
                     <div class="card-body p-0">
                         @forelse($checadas as $c)
-                            <div class="d-flex justify-content-between px-3 py-2 border-bottom small"><span>{{ $c->fecha_hora->format('d/m/Y H:i:s') }}</span><span class="text-muted-2">{{ $c->device?->nombre }}</span></div>
+                            <div class="d-flex justify-content-between px-3 py-2 border-bottom small"><span>{{ $c->fecha_hora->format('d/m/Y H:i:s') }}</span><span class="text-muted-2">{{ $c->equipo_nombre }}</span></div>
                         @empty <div class="empty">Sin checadas.</div> @endforelse
                     </div></div>
             </div>

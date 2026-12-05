@@ -6,7 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class Checada extends Model
 {
-    protected $fillable = ['device_id', 'empleado_id', 'numero_empleado', 'fecha_hora', 'serial_no', 'tipo', 'metodo', 'major', 'minor', 'origen', 'raw'];
+    protected $fillable = ['device_id', 'empleado_id', 'numero_empleado', 'fecha_hora', 'serial_no', 'tipo', 'metodo', 'ubicacion', 'major', 'minor', 'origen', 'raw'];
+
+    public const ORIGENES = ['consulta' => ['Equipo', 'secondary'], 'push' => ['Tiempo real', 'info'], 'movil' => ['App móvil', 'orange']];
     protected $casts = ['fecha_hora' => 'datetime', 'raw' => 'array'];
 
     public const TIPOS = [
@@ -16,11 +18,32 @@ class Checada extends Model
 
     public function device() { return $this->belongsTo(Device::class); }
 
-    /** Filtra por el equipo donde se checó, o por los equipos de una sucursal. */
+    /**
+     * Filtra por el equipo donde se checó o por sucursal: las checadas de sus equipos
+     * y las de la app móvil de sus empleados.
+     */
     public function scopeDeSucursal($q, $sucursalId = null, $deviceId = null)
     {
         return $q->when($deviceId, fn ($q) => $q->where('device_id', $deviceId))
-                 ->when($sucursalId && !$deviceId, fn ($q) => $q->whereIn('device_id', Device::where('sucursal_id', $sucursalId)->select('id')));
+                 ->when($sucursalId && !$deviceId, fn ($q) => $q->where(fn ($q) => $q
+                     ->whereIn('device_id', Device::where('sucursal_id', $sucursalId)->select('id'))
+                     ->orWhere(fn ($q) => $q->whereNull('device_id')
+                         ->whereIn('empleado_id', Empleado::withTrashed()->where('sucursal_id', $sucursalId)->select('id')))));
+    }
+
+    public function getEquipoNombreAttribute(): string
+    {
+        return $this->device?->nombre ?? ($this->origen === 'movil' ? 'App móvil' : '—');
+    }
+
+    public function getOrigenTextoAttribute(): string
+    {
+        return self::ORIGENES[$this->origen][0] ?? $this->origen;
+    }
+
+    public function getOrigenColorAttribute(): string
+    {
+        return self::ORIGENES[$this->origen][1] ?? 'secondary';
     }
     public function empleado() { return $this->belongsTo(Empleado::class); }
 
