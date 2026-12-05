@@ -9,7 +9,7 @@ class Asistencia extends Model
     protected $fillable = [
         'empleado_id', 'fecha', 'horario_id', 'entrada_programada', 'salida_programada', 'entrada', 'salida',
         'num_checadas', 'minutos_retardo', 'minutos_salida_anticipada', 'minutos_trabajados', 'estatus',
-        'falta_por_retardo', 'incidencia_id', 'observaciones',
+        'falta_por_retardo', 'salida_temprana', 'falta_por_salida', 'incidencia_id', 'observaciones',
     ];
 
     protected $casts = [
@@ -19,6 +19,8 @@ class Asistencia extends Model
         'entrada' => 'datetime',
         'salida' => 'datetime',
         'falta_por_retardo' => 'boolean',
+        'salida_temprana' => 'boolean',
+        'falta_por_salida' => 'boolean',
     ];
 
     public const ESTATUS = [
@@ -48,12 +50,16 @@ class Asistencia extends Model
     {
         $t = self::ESTATUS[$this->estatus][0] ?? $this->estatus;
         if ($this->estatus === 'justificada' && $this->incidencia?->tipo) $t = $this->incidencia->tipo->nombre;
-        if ($this->falta_por_retardo) $t .= ' (por retardo)';
+        if ($this->falta_por_retardo && $this->falta_por_salida) $t .= ' (por retardo y salida anticipada)';
+        elseif ($this->falta_por_retardo) $t .= ' (por retardo)';
+        elseif ($this->falta_por_salida) $t .= ' (salida anticipada)';
+        elseif ($this->salida_temprana && in_array($this->estatus, ['asistencia', 'retardo'])) $t .= ' · salida temprana';
         return $t;
     }
 
     public function getEstatusColorAttribute(): string
     {
+        if ($this->salida_temprana && $this->estatus === 'asistencia') return 'orange';
         return self::ESTATUS[$this->estatus][1] ?? 'secondary';
     }
 

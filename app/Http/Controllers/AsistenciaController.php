@@ -20,18 +20,21 @@ class AsistenciaController extends Controller
         $registros = Asistencia::with(['empleado.departamento', 'empleado.puesto', 'incidencia.tipo'])
             ->where('fecha', $fecha->toDateString())
             ->deSucursal($suc, $dev)
-            ->when($request->estatus, fn ($q, $v) => $q->where('estatus', $v))
+            ->when($request->estatus === 'salida_temprana', fn ($q) => $q->where('salida_temprana', true))
+            ->when($request->estatus && $request->estatus !== 'salida_temprana', fn ($q) => $q->where('estatus', $request->estatus))
             ->when($request->departamento_id, fn ($q, $v) => $q->whereHas('empleado', fn ($q) => $q->where('departamento_id', $v)))
             ->when($request->q, fn ($q, $v) => $q->whereHas('empleado', fn ($q) => $q->buscar($v)))
             ->get()
             ->sortBy(fn ($a) => $a->empleado?->nombre_completo)->values();
 
         $conteo = Asistencia::deSucursal($suc, $dev)->where('fecha', $fecha->toDateString())->selectRaw('estatus, count(*) total')->groupBy('estatus')->pluck('total', 'estatus');
+        $salidasTempranas = Asistencia::deSucursal($suc, $dev)->where('fecha', $fecha->toDateString())->where('salida_temprana', true)->count();
 
         return view('asistencia.index', [
             'fecha' => $fecha,
             'registros' => $registros,
             'conteo' => $conteo,
+            'salidasTempranas' => $salidasTempranas,
             'departamentos' => Departamento::orderBy('nombre')->get(),
         ]);
     }

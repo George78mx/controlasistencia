@@ -98,6 +98,8 @@ return [
         'intervalo_minutos' => 'intervalo en minutos',
         'tolerancia_minutos' => 'tolerancia',
         'minutos_para_falta' => 'minutos para falta',
+        'minutos_salida_temprana' => 'salida temprana',
+        'minutos_salida_falta' => 'falta por salida anticipada',
         'documento' => 'documento',
         'foto' => 'fotografía',
         'archivo' => 'archivo',

@@ -117,6 +117,8 @@ class CalculadoraAsistencia
             'minutos_salida_anticipada' => 0,
             'minutos_trabajados' => ($entrada && $salida) ? (int) $entrada->diffInMinutes($salida) : 0,
             'falta_por_retardo' => false,
+            'salida_temprana' => false,
+            'falta_por_salida' => false,
             'incidencia_id' => $incidencia?->id,
             'observaciones' => null,
         ];
@@ -153,6 +155,17 @@ class CalculadoraAsistencia
 
             if ($salida && $salida < $salProg) {
                 $datos['minutos_salida_anticipada'] = (int) $salida->diffInMinutes($salProg);
+            }
+
+            // Reglas de salida del horario: salir N minutos antes marca "salida temprana";
+            // salir M minutos antes (o más) cuenta como falta. 0 desactiva la regla.
+            $anticipo = $datos['minutos_salida_anticipada'];
+            if ($salida && $horario->minutos_salida_falta > 0 && $anticipo >= $horario->minutos_salida_falta) {
+                $datos['estatus'] = 'falta';
+                $datos['falta_por_salida'] = true;
+                $datos['salida_temprana'] = true;
+            } elseif ($salida && $horario->minutos_salida_temprana > 0 && $anticipo >= $horario->minutos_salida_temprana) {
+                $datos['salida_temprana'] = true;
             }
             if (!$salida && now() > $salProg->copy()->addHours(2)) {
                 $datos['observaciones'] = 'Sin registro de salida';

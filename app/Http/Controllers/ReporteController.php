@@ -25,7 +25,8 @@ class ReporteController extends Controller
         'general'     => ['Asistencia general', 'Resumen por empleado: asistencias, retardos, faltas e incidencias del periodo.', 'people', 'primary'],
         'kardex'      => ['Kárdex individual', 'Detalle día por día de un empleado con entradas, salidas y retardos.', 'person-vcard', 'info'],
         'retardos'    => ['Retardos', 'Todos los retardos del periodo con los minutos de cada uno.', 'alarm', 'warning'],
-        'faltas'      => ['Faltas', 'Faltas del periodo, incluidas las generadas por retardo.', 'x-octagon', 'danger'],
+        'faltas'      => ['Faltas', 'Faltas del periodo, incluidas las generadas por retardo o por salir antes.', 'x-octagon', 'danger'],
+        'salidas'     => ['Salidas tempranas', 'Salidas antes de la hora con los minutos de anticipación, incluidas las que cuentan como falta.', 'box-arrow-right', 'warning'],
         'incidencias' => ['Incidencias', 'Vacaciones, incapacidades, permisos y demás justificaciones.', 'clipboard2-check', 'success'],
         'checadas'    => ['Bitácora de checadas', 'Registros crudos descargados de los equipos.', 'fingerprint', 'secondary'],
     ];
@@ -72,7 +73,7 @@ class ReporteController extends Controller
             @set_time_limit(300);
             if ($formato === 'pdf') {
                 return Pdf::loadView('reportes.pdf', $datos)
-                    ->setPaper('letter', in_array($tipo, ['general', 'kardex', 'checadas', 'retardos', 'faltas']) ? 'landscape' : 'portrait')
+                    ->setPaper('letter', in_array($tipo, ['general', 'kardex', 'checadas', 'retardos', 'faltas', 'salidas']) ? 'landscape' : 'portrait')
                     ->download("$archivo.pdf");
             }
             return Excel::download(new VistaExport('reportes.excel', $datos, $datos['titulo']), "$archivo.xlsx");
@@ -118,6 +119,7 @@ class ReporteController extends Controller
                 'asistencias' => $c['asistencia'] ?? 0,
                 'retardos' => $retardos,
                 'minutos_retardo' => $regs->where('estatus', 'retardo')->sum('minutos_retardo'),
+                'salidas_temprano' => $regs->where('salida_temprana', true)->count(),
                 'faltas' => $c['falta'] ?? 0,
                 'faltas_por_retardo' => $faltasPorRetardo,
                 'faltas_totales' => ($c['falta'] ?? 0) + $faltasPorRetardo,
@@ -146,6 +148,7 @@ class ReporteController extends Controller
                 'Minutos de retardo' => $registros->where('estatus', 'retardo')->sum('minutos_retardo'),
                 'Faltas' => $c['falta'] ?? 0,
                 'Faltas por retardos' => $rpf > 0 ? intdiv($c['retardo'] ?? 0, $rpf) : 0,
+                'Salidas tempranas' => $registros->where('salida_temprana', true)->count(),
                 'Justificadas' => $c['justificada'] ?? 0,
                 'Descansos / festivos' => ($c['descanso'] ?? 0) + ($c['festivo'] ?? 0),
                 'Horas trabajadas' => Asistencia::minutosAHoras($registros->sum('minutos_trabajados')),
@@ -157,6 +160,11 @@ class ReporteController extends Controller
     {
         return ['registros' => $this->asistenciasQuery($f)->where(fn ($q) => $q->where('estatus', 'retardo')->orWhere('falta_por_retardo', true))
             ->orderBy('fecha')->get()];
+    }
+
+    private function datosSalidas(array $f): array
+    {
+        return ['registros' => $this->asistenciasQuery($f)->where('salida_temprana', true)->orderBy('fecha')->get()];
     }
 
     private function datosFaltas(array $f): array

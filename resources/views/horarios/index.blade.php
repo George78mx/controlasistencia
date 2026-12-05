@@ -19,6 +19,10 @@
                     <span><i class="bi bi-hourglass me-1"></i>Tolerancia {{ $h->tolerancia_minutos }} min</span>
                     <span><i class="bi bi-x-octagon me-1"></i>Falta desde {{ $h->minutos_para_falta ?: '—' }} min</span>
                 </div>
+                <div class="d-flex flex-wrap gap-3 mt-1 text-muted-2">
+                    <span><i class="bi bi-box-arrow-right me-1"></i>Salida temprana {{ $h->minutos_salida_temprana ? $h->minutos_salida_temprana.' min antes' : '—' }}</span>
+                    <span><i class="bi bi-x-octagon me-1"></i>Falta si sale {{ $h->minutos_salida_falta ? $h->minutos_salida_falta.' min antes' : '—' }}</span>
+                </div>
             </div>
             <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
                 <span class="small text-muted-2">{{ $h->empleados_count }} empleados</span>

@@ -15,7 +15,8 @@ class HorarioController extends Controller
 
     public function create()
     {
-        $horario = new Horario(['tolerancia_minutos' => 10, 'minutos_para_falta' => 30, 'activo' => true]);
+        $horario = new Horario(['tolerancia_minutos' => 10, 'minutos_para_falta' => 30,
+            'minutos_salida_temprana' => 1, 'minutos_salida_falta' => 60, 'activo' => true]);
         return view('horarios.form', compact('horario'));
     }
 
@@ -59,10 +60,16 @@ class HorarioController extends Controller
             'descripcion' => ['nullable', 'string', 'max:255'],
             'tolerancia_minutos' => ['required', 'integer', 'min:0', 'max:240'],
             'minutos_para_falta' => ['required', 'integer', 'min:0', 'max:600'],
+            'minutos_salida_temprana' => ['required', 'integer', 'min:0', 'max:600'],
+            'minutos_salida_falta' => ['required', 'integer', 'min:0', 'max:900'],
             'dias' => ['array'],
             'dias.*.entrada' => ['nullable', 'date_format:H:i'],
             'dias.*.salida' => ['nullable', 'date_format:H:i'],
         ]);
+        if ((int) $request->minutos_salida_falta > 0 && (int) $request->minutos_salida_temprana > 0
+            && (int) $request->minutos_salida_falta < (int) $request->minutos_salida_temprana) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['minutos_salida_falta' => 'Los minutos para falta por salida deben ser mayores o iguales a los de salida temprana.']);
+        }
         foreach ($request->input('dias', []) as $n => $d) {
             if (!empty($d['laborable']) && (empty($d['entrada']) || empty($d['salida']))) {
                 throw \Illuminate\Validation\ValidationException::withMessages(["dias.$n.entrada" => 'Indica entrada y salida para '.Horario::DIAS[$n].'.']);

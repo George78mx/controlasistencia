@@ -16,6 +16,9 @@
             <a href="{{ route('asistencia.index', ['fecha' => $fecha->toDateString(), 'estatus' => $k] + request()->only('device_id')) }}" class="badge-estatus soft-{{ $c }} text-decoration-none fs-6 {{ request('estatus') === $k ? 'border border-2' : '' }}">{{ $t }} {{ $conteo[$k] }}</a>
         @endif
     @endforeach
+    @if($salidasTempranas)
+        <a href="{{ route('asistencia.index', ['fecha' => $fecha->toDateString(), 'estatus' => 'salida_temprana'] + request()->only('device_id')) }}" class="badge-estatus soft-orange text-decoration-none fs-6 {{ request('estatus') === 'salida_temprana' ? 'border border-2' : '' }}"><i class="bi bi-box-arrow-right"></i> Salida temprana {{ $salidasTempranas }}</a>
+    @endif
 </div>
 <form class="filters row g-2 align-items-end">
     <div class="col-md-3"><label class="form-label">Fecha</label><input type="date" name="fecha" value="{{ $fecha->toDateString() }}" class="form-control"></div>
@@ -24,7 +27,8 @@
             @foreach($departamentos as $d)<option value="{{ $d->id }}" @selected(request('departamento_id') == $d->id)>{{ $d->nombre }}</option>@endforeach</select></div>
     <div class="col-md-2"><label class="form-label">Estatus</label>
         <select name="estatus" class="form-select"><option value="">Todos</option>
-            @foreach(\App\Models\Asistencia::ESTATUS as $k => [$t])<option value="{{ $k }}" @selected(request('estatus') === $k)>{{ $t }}</option>@endforeach</select></div>
+            @foreach(\App\Models\Asistencia::ESTATUS as $k => [$t])<option value="{{ $k }}" @selected(request('estatus') === $k)>{{ $t }}</option>@endforeach
+            <option value="salida_temprana" @selected(request('estatus') === 'salida_temprana')>Salida temprana</option></select></div>
     <div class="col-md-3"><label class="form-label">Empleado</label><input name="q" value="{{ request('q') }}" class="form-control"></div>
     @if(request('device_id'))<input type="hidden" name="device_id" value="{{ request('device_id') }}">@endif
     <div class="col-md-1"><button class="btn btn-primary w-100"><i class="bi bi-search"></i></button></div>
@@ -45,7 +49,7 @@
                     <td>{{ $a->minutos_trabajados ? \App\Models\Asistencia::minutosAHoras($a->minutos_trabajados) : '' }}</td>
                     <td>{{ $a->num_checadas }}</td>
                     <td>@include('partials.estatus', ['a' => $a]) @if($a->observaciones && $a->estatus !== 'justificada')<div class="small text-muted-2">{{ $a->observaciones }}</div>@endif</td>
-                    <td class="text-end">@if(in_array($a->estatus, ['falta', 'retardo']) && auth()->user()->can('incidencias.gestionar'))
+                    <td class="text-end">@if((in_array($a->estatus, ['falta', 'retardo']) || $a->salida_temprana) && auth()->user()->can('incidencias.gestionar'))
                         <a href="{{ route('incidencias.create', ['empleado_id' => $a->empleado_id, 'fecha' => $a->fecha->toDateString()]) }}" class="btn btn-sm btn-light" title="Justificar"><i class="bi bi-clipboard-plus"></i></a>@endif</td>
                 </tr>
             @empty

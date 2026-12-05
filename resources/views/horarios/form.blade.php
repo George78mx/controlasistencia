@@ -14,6 +14,10 @@
                         <div class="form-text">Minutos después de la entrada que no cuentan como retardo.</div></div>
                     <div class="col-6"><label class="form-label">Falta a partir de (min)</label><input type="number" min="0" name="minutos_para_falta" value="{{ old('minutos_para_falta', $horario->minutos_para_falta) }}" class="form-control" required>
                         <div class="form-text">Si el retardo llega a estos minutos se registra falta. 0 = nunca.</div></div>
+                    <div class="col-6"><label class="form-label">Salida temprana desde (min antes)</label><input type="number" min="0" name="minutos_salida_temprana" value="{{ old('minutos_salida_temprana', $horario->minutos_salida_temprana) }}" class="form-control" required>
+                        <div class="form-text">Salir estos minutos o más antes de la hora de salida marca «salida temprana». 0 = nunca.</div></div>
+                    <div class="col-6"><label class="form-label">Falta por salir antes (min)</label><input type="number" min="0" name="minutos_salida_falta" value="{{ old('minutos_salida_falta', $horario->minutos_salida_falta) }}" class="form-control" required>
+                        <div class="form-text">Salir estos minutos o más antes de la hora de salida cuenta como falta. 0 = nunca.</div></div>
                     <div class="col-12"><div class="form-check form-switch"><input type="checkbox" name="activo" value="1" id="activo" class="form-check-input" @checked(old('activo', $horario->activo))><label class="form-check-label" for="activo">Activo</label></div></div>
                 </div>
             </div>

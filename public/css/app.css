@@ -100,3 +100,4 @@ body { background: var(--ca-bg); font-size: .925rem; color: #0f172a; }
 .login-form { display: grid; place-items: center; padding: 2rem; background: #fff; }
 .login-form form { width: 100%; max-width: 380px; }
 @media (max-width: 860px) { .login-wrap { grid-template-columns: 1fr; } .login-hero { display: none; } }
+.soft-orange { background: #fff7ed; color: #ea580c; }

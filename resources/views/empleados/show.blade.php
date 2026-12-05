@@ -41,7 +41,7 @@
                         <div class="d-flex justify-content-between border-bottom py-1"><span>{{ \App\Models\Horario::DIAS[$d->dia_semana] }}</span>
                             <span class="{{ $d->laborable ? '' : 'text-muted-2' }}">{{ $d->laborable ? substr($d->entrada,0,5).' – '.substr($d->salida,0,5) : 'Descanso' }}</span></div>
                     @endforeach
-                    <div class="mt-2 text-muted-2">Tolerancia {{ $empleado->horario->tolerancia_minutos }} min · Falta a partir de {{ $empleado->horario->minutos_para_falta }} min de retardo</div>
+                    <div class="mt-2 text-muted-2">Tolerancia {{ $empleado->horario->tolerancia_minutos }} min · Falta a partir de {{ $empleado->horario->minutos_para_falta }} min de retardo · Salida temprana {{ $empleado->horario->minutos_salida_temprana ?: '—' }} min antes · Falta si sale {{ $empleado->horario->minutos_salida_falta ?: '—' }} min antes</div>
                 @else
                     <div class="alert alert-warning mb-0 small">Sin horario asignado: no se calculan retardos ni faltas.</div>
                 @endif

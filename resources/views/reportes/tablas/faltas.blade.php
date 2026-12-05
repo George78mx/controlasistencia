@@ -8,7 +8,7 @@
     <td>{{ $a->empleado?->nombre_completo }}</td>
     <td>{{ $a->empleado?->departamento?->nombre }}</td>
     <td>{{ $a->empleado?->puesto?->nombre }}</td>
-    <td>{{ $a->falta_por_retardo ? 'Por retardo ('.$a->minutos_retardo.' min)' : 'Sin registro' }}</td>
+    <td>{{ collect([$a->falta_por_retardo ? 'Por retardo ('.$a->minutos_retardo.' min)' : null, $a->falta_por_salida ? 'Por salir antes ('.$a->minutos_salida_anticipada.' min)' : null])->filter()->implode(' y ') ?: 'Sin registro' }}</td>
     <td>{{ $a->entrada?->format('H:i') }}</td>
 </tr>
 @empty
