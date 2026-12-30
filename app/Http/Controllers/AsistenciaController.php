@@ -2,8 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Asistencia;
 use App\Models\Departamento;
+use App\Models\Empleado;
+use App\Services\AsistenciaDelDia;
 use App\Services\CalculadoraAsistencia;
 use App\Support\SucursalActiva;
 use Carbon\Carbon;
@@ -11,30 +12,33 @@ use Illuminate\Http\Request;
 
 class AsistenciaController extends Controller
 {
-    public function index(Request $request)
+    public function index(Request $request, AsistenciaDelDia $asistenciaDelDia)
     {
         $fecha = Carbon::parse($request->fecha ?: now()->toDateString());
         $suc = SucursalActiva::id();
         $dev = $request->integer('device_id') ?: null;
 
-        $registros = Asistencia::with(['empleado.departamento', 'empleado.puesto', 'incidencia.tipo'])
-            ->where('fecha', $fecha->toDateString())
-            ->deSucursal($suc, $dev)
-            ->when($request->estatus === 'salida_temprana', fn ($q) => $q->where('salida_temprana', true))
-            ->when($request->estatus && $request->estatus !== 'salida_temprana', fn ($q) => $q->where('estatus', $request->estatus))
-            ->when($request->departamento_id, fn ($q, $v) => $q->whereHas('empleado', fn ($q) => $q->where('departamento_id', $v)))
-            ->when($request->q, fn ($q, $v) => $q->whereHas('empleado', fn ($q) => $q->buscar($v)))
-            ->get()
-            ->sortBy(fn ($a) => $a->empleado?->nombre_completo)->values();
+        $delDia = $asistenciaDelDia->obtener($fecha, $suc, $dev);
+        $conteo = $delDia->countBy('estatus');
+        $salidasTempranas = $delDia->where('salida_temprana', true)->count();
 
-        $conteo = Asistencia::deSucursal($suc, $dev)->where('fecha', $fecha->toDateString())->selectRaw('estatus, count(*) total')->groupBy('estatus')->pluck('total', 'estatus');
-        $salidasTempranas = Asistencia::deSucursal($suc, $dev)->where('fecha', $fecha->toDateString())->where('salida_temprana', true)->count();
+        $registros = $delDia;
+        if ($request->estatus === 'salida_temprana') $registros = $registros->where('salida_temprana', true);
+        elseif ($request->estatus) $registros = $registros->where('estatus', $request->estatus);
+        if ($request->departamento_id || $request->q) {
+            $ids = Empleado::withTrashed()->buscar($request->q)
+                ->when($request->departamento_id, fn ($q, $v) => $q->where('departamento_id', $v))->pluck('id');
+            $registros = $registros->whereIn('empleado_id', $ids);
+        }
+        $registros = $registros->sortBy(fn ($a) => mb_strtolower((string) $a->empleado?->nombre_completo))->values();
 
         return view('asistencia.index', [
             'fecha' => $fecha,
             'registros' => $registros,
             'conteo' => $conteo,
             'salidasTempranas' => $salidasTempranas,
+            // Días ya pasados que nadie calculó: se muestran, pero los reportes aún no los incluyen
+            'sinGuardar' => $fecha->isFuture() ? 0 : $delDia->where('exists', false)->where('estatus', '!=', 'sin_registro')->count(),
             'departamentos' => Departamento::orderBy('nombre')->get(),
         ]);
     }

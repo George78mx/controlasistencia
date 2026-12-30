@@ -33,6 +33,9 @@
     @if(request('device_id'))<input type="hidden" name="device_id" value="{{ request('device_id') }}">@endif
     <div class="col-md-1"><button class="btn btn-primary w-100"><i class="bi bi-search"></i></button></div>
 </form>
+@if($sinGuardar)
+    <div class="small text-muted-2 mb-2"><i class="bi bi-info-circle me-1"></i>{{ $sinGuardar }} empleado(s) no tenían calculado este día; se muestran evaluados al momento. Para que cuenten en los reportes, usa <strong>Recalcular</strong>.</div>
+@endif
 <div class="card">
     <div class="table-responsive">
         <table class="table table-hover">
@@ -48,12 +51,13 @@
                     <td>{!! $a->minutos_retardo ? '<span class="text-warning fw-semibold">'.$a->minutos_retardo.' min</span>' : '' !!}</td>
                     <td>{{ $a->minutos_trabajados ? \App\Models\Asistencia::minutosAHoras($a->minutos_trabajados) : '' }}</td>
                     <td>{{ $a->num_checadas }}</td>
-                    <td>@include('partials.estatus', ['a' => $a]) @if($a->observaciones && $a->estatus !== 'justificada')<div class="small text-muted-2">{{ $a->observaciones }}</div>@endif</td>
+                    <td>@include('partials.estatus', ['a' => $a]) @if($a->observaciones && $a->estatus !== 'justificada')<div class="small text-muted-2">{{ $a->observaciones }}</div>@endif
+                        @if($a->incidencia)<div class="small text-muted-2"><i class="bi bi-clipboard2-check"></i> {{ $a->estatus === 'justificada' ? 'Justificada' : 'Incidencia: '.$a->incidencia->tipo?->nombre }}{{ $a->incidencia->folio ? ' · folio '.$a->incidencia->folio : '' }}</div>@endif</td>
                     <td class="text-end">@if((in_array($a->estatus, ['falta', 'retardo']) || $a->salida_temprana) && auth()->user()->can('incidencias.gestionar'))
                         <a href="{{ route('incidencias.create', ['empleado_id' => $a->empleado_id, 'fecha' => $a->fecha->toDateString()]) }}" class="btn btn-sm btn-light" title="Justificar"><i class="bi bi-clipboard-plus"></i></a>@endif</td>
                 </tr>
             @empty
-                <tr><td colspan="10"><div class="empty"><i class="bi bi-calendar-x"></i>Sin registros para este día. Revisa que los empleados tengan horario y usa <strong>Recalcular</strong> si es necesario.</div></td></tr>
+                <tr><td colspan="10"><div class="empty"><i class="bi bi-calendar-x"></i>No hay empleados con los filtros seleccionados para este día.</div></td></tr>
             @endforelse
             </tbody>
         </table>

@@ -65,6 +65,16 @@ class CalculadoraAsistencia
             return null;
         }
 
+        return Asistencia::updateOrCreate(['empleado_id' => $empleado->id, 'fecha' => $fechaStr],
+            $this->evaluarDia($empleado, $fecha, $checadas, $incidencias));
+    }
+
+    /** Evalúa el día de un empleado y devuelve los datos de su asistencia sin guardarlos (admite fechas futuras). */
+    public function evaluarDia(Empleado $empleado, CarbonInterface $fecha, ?Collection $checadas = null, ?Collection $incidencias = null): array
+    {
+        $fecha = Carbon::parse($fecha->toDateString());
+        $fechaStr = $fecha->toDateString();
+
         $horario = $empleado->horario;
         $dia = $horario?->dia($fecha->isoWeekday());
         $laborable = $dia && $dia->laborable && $dia->entrada && $dia->salida;
@@ -175,7 +185,7 @@ class CalculadoraAsistencia
             }
         }
 
-        return Asistencia::updateOrCreate(['empleado_id' => $empleado->id, 'fecha' => $fechaStr], $datos);
+        return $datos;
     }
 
     private function ventana(Empleado $empleado, Carbon $fecha, ?Carbon $entProg, ?Carbon $salProg, bool $nocturno): array

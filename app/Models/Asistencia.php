@@ -32,6 +32,7 @@ class Asistencia extends Model
         'festivo'     => ['Festivo', 'primary'],
         'pendiente'   => ['Pendiente', 'light'],
         'sin_horario' => ['Sin horario', 'dark'],
+        'sin_registro' => ['Sin registro', 'light'], // solo en pantalla: fecha anterior a los datos de la plataforma
     ];
 
     public function empleado() { return $this->belongsTo(Empleado::class)->withTrashed(); }
